@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../domain/catalogue_item.dart';
+import 'catalogue_controller.dart';
+import 'item_form_screen.dart';
+
+/// Displays the owner's catalogue items with add, edit, and delete actions.
+class CatalogueScreen extends ConsumerWidget {
+  const CatalogueScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final itemsAsync = ref.watch(catalogueControllerProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('My Catalogue')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openForm(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Add item'),
+      ),
+      body: itemsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Failed to load catalogue: $error',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => ref.invalidate(catalogueControllerProvider),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        data: (items) {
+          if (items.isEmpty) {
+            return const Center(
+              child: Text('No items yet. Tap "Add item" to create one.'),
+            );
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.only(bottom: 88),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              final typeLabel =
+                  item.type == ItemType.product ? 'Product' : 'Service';
+
+              return ListTile(
+                title: Text(item.name),
+                subtitle: Text(
+                  '$typeLabel · Rs ${item.price.toStringAsFixed(0)}',
+                ),
+                onTap: () => _openForm(context, item: item),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Delete',
+                  onPressed: item.id == null
+                      ? null
+                      : () => _confirmDelete(context, ref, item),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  void _openForm(BuildContext context, {CatalogueItem? item}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ItemFormScreen(item: item),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    CatalogueItem item,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete item?'),
+        content: Text('Remove "${item.name}" from your catalogue?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    try {
+      await ref.read(catalogueControllerProvider.notifier).remove(item.id!);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to delete item: $error')),
+      );
+    }
+  }
+}
