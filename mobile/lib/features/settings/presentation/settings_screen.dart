@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/responsive/responsive_sizer.dart';
 import '../../../core/theme/theme_controller.dart';
 
 /// Settings screen for business owner accounts.
@@ -18,13 +19,13 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         children: [
           Text(
             'Theme',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12.h),
           SegmentedButton<ThemeMode>(
             segments: const [
               ButtonSegment(
@@ -50,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
                   .setThemeMode(selection.first);
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           const Card(
             child: ListTile(
               leading: Icon(Icons.info_outline),

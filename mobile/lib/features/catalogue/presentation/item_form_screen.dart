@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import '../../../core/responsive/responsive_sizer.dart';
 import '../domain/catalogue_item.dart';
 import 'catalogue_controller.dart';
 
@@ -60,7 +61,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           children: [
             SegmentedButton<ItemType>(
               segments: const [
@@ -80,7 +81,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                   ? null
                   : (selection) => setState(() => _type = selection.first),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(
@@ -95,7 +96,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             TextFormField(
               controller: _priceController,
               decoration: const InputDecoration(
@@ -116,7 +117,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             TextFormField(
               controller: _descriptionController,
               decoration: const InputDecoration(
@@ -126,7 +127,7 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               maxLines: 3,
               textInputAction: TextInputAction.next,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             TextFormField(
               controller: _imageUrlController,
               decoration: const InputDecoration(
@@ -136,14 +137,14 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.done,
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             FilledButton(
               onPressed: _isSaving ? null : _save,
               child: _isSaving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                  ? SizedBox(
+                      height: 20.adaptSize,
+                      width: 20.adaptSize,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(_isEditing ? 'Save changes' : 'Add item'),
             ),

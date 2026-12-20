@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/responsive/responsive_sizer.dart';
 import '../../../core/theme/theme_toggle_button.dart';
 import '../../auth/presentation/auth_controller.dart';
 import 'logout_button.dart';
@@ -20,26 +21,26 @@ class CustomerProfileScreen extends ConsumerWidget {
         actions: const [ThemeToggleButton()],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         children: [
           Center(
             child: CircleAvatar(
-              radius: 36,
+              radius: 36.sp,
               backgroundColor: theme.colorScheme.primaryContainer,
               child: Icon(
                 Icons.person_outline,
-                size: 36,
+                size: 36.sp,
                 color: theme.colorScheme.onPrimaryContainer,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           const Center(
             child: Chip(
               label: Text('Customer'),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           Card(
             child: Column(
               children: [
@@ -57,7 +58,7 @@ class CustomerProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           const LogoutButton(),
         ],
       ),

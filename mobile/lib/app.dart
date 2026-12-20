@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/app_theme.dart';
+import 'core/responsive/responsive_sizer.dart';
 import 'core/theme/theme_controller.dart';
 import 'features/auth/presentation/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -23,6 +24,24 @@ class MarketExplorerApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      builder: (context, child) {
+        final content = child ?? const SizedBox.shrink();
+        return Sizer(
+          builder: (context, orientation, deviceType) {
+            if (deviceType != DeviceType.mobile) {
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Sizer(
+                    builder: (context, orientation, deviceType) => content,
+                  ),
+                ),
+              );
+            }
+            return content;
+          },
+        );
+      },
       home: authState.when(
         loading: () => const Scaffold(
           body: Center(child: CircularProgressIndicator()),

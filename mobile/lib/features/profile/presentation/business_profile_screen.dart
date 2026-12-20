@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/responsive/responsive_sizer.dart';
 import '../../../core/theme/theme_toggle_button.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../catalogue/presentation/catalogue_controller.dart';
@@ -27,26 +28,26 @@ class BusinessProfileScreen extends ConsumerWidget {
         actions: const [ThemeToggleButton()],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
         children: [
           Center(
             child: CircleAvatar(
-              radius: 36,
+              radius: 36.sp,
               backgroundColor: theme.colorScheme.primaryContainer,
               child: Icon(
                 Icons.storefront_outlined,
-                size: 36,
+                size: 36.sp,
                 color: theme.colorScheme.onPrimaryContainer,
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16.h),
           const Center(
             child: Chip(
               label: Text('Business owner'),
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           Card(
             child: Column(
               children: [
@@ -76,14 +77,14 @@ class BusinessProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           Text(
             'Coming soon',
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8.h),
           const Card(
             child: Column(
               children: [
@@ -113,7 +114,7 @@ class BusinessProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24.h),
           const LogoutButton(),
         ],
       ),
