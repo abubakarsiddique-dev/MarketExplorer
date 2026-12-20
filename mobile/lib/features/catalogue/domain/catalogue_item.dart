@@ -50,15 +50,15 @@ class CatalogueItem {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toRequestJson() {
+    final trimmedDescription = description.trim();
+    final trimmedImageUrl = imageUrl?.trim() ?? '';
     return {
-      if (id != null) 'id': id,
-      'business_id': businessId,
       'name': name,
-      'description': description,
-      'price': price, // confirm with Mubashir: number or string?
-      'image_url': imageUrl,
       'type': type.name,
+      'price': price,
+      'description': trimmedDescription.isEmpty ? null : trimmedDescription,
+      'image_url': trimmedImageUrl.isEmpty ? null : trimmedImageUrl,
     };
   }
 

@@ -178,6 +178,9 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
         await notifier.edit(updated);
       } else {
         final businessId = ref.read(currentBusinessIdProvider);
+        if (businessId == null) {
+          throw Exception('This account is not linked to a business');
+        }
         final created = CatalogueItem(
           businessId: businessId,
           name: name,
