@@ -193,6 +193,11 @@ class _ItemFormScreenState extends ConsumerState<ItemFormScreen> {
       }
 
       if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isEditing ? 'Item updated' : 'Item added'),
+        ),
+      );
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;

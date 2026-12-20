@@ -3,7 +3,7 @@
     <!-- dev only, remove for production (use HTTPS) -->
     <application
         android:usesCleartextTraffic="true"
-        android:label="mobile"
+        android:label="MarketExplorer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

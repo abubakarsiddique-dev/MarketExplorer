@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/price_formatter.dart';
 import '../../../core/providers.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/catalogue_item.dart';
@@ -80,36 +81,55 @@ class CatalogueScreen extends ConsumerWidget {
           ),
         ),
         data: (items) {
-          if (items.isEmpty) {
-            return const Center(
-              child: Text('No items yet. Tap "Add item" to create one.'),
-            );
-          }
+          return RefreshIndicator(
+            onRefresh: () => ref.refresh(catalogueControllerProvider.future),
+            child: items.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      SizedBox(height: 160),
+                      Center(
+                        child: Text(
+                          'No items yet. Tap "Add item" to create one.',
+                        ),
+                      ),
+                    ],
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 88),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final typeLabel =
+                          item.type == ItemType.product ? 'Product' : 'Service';
 
-          return ListView.separated(
-            padding: const EdgeInsets.only(bottom: 88),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              final typeLabel =
-                  item.type == ItemType.product ? 'Product' : 'Service';
-
-              return ListTile(
-                title: Text(item.name),
-                subtitle: Text(
-                  '$typeLabel · Rs ${item.price.toStringAsFixed(0)}',
-                ),
-                onTap: () => _openForm(context, item: item),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Delete',
-                  onPressed: item.id == null
-                      ? null
-                      : () => _confirmDelete(context, ref, item),
-                ),
-              );
-            },
+                      return ListTile(
+                        leading: Icon(
+                          item.type == ItemType.product
+                              ? Icons.inventory_2_outlined
+                              : Icons.handyman_outlined,
+                        ),
+                        title: Text(
+                          item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          '$typeLabel · ${formatPrice(item.price)}',
+                        ),
+                        onTap: () => _openForm(context, item: item),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: 'Delete',
+                          onPressed: item.id == null
+                              ? null
+                              : () => _confirmDelete(context, ref, item),
+                        ),
+                      );
+                    },
+                  ),
           );
         },
       ),
@@ -151,6 +171,10 @@ class CatalogueScreen extends ConsumerWidget {
 
     try {
       await ref.read(catalogueControllerProvider.notifier).remove(item.id!);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Item deleted')),
+      );
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

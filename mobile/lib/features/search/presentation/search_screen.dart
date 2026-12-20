@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/price_formatter.dart';
 import '../../../core/providers.dart';
+import '../../catalogue/domain/catalogue_item.dart';
 import '../domain/search_result.dart';
+
+enum _SearchTypeFilter { all, products, services }
 
 /// Search tab where users look up items/services across nearby businesses.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -17,6 +21,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   AsyncValue<List<SearchResult>>? _resultsState;
   int _latestRequestId = 0;
+  _SearchTypeFilter _typeFilter = _SearchTypeFilter.all;
+
+  void _clearSearch() {
+    _queryController.clear();
+    _latestRequestId++;
+    setState(() {
+      _resultsState = null;
+      _typeFilter = _SearchTypeFilter.all;
+    });
+  }
 
   @override
   void dispose() {
@@ -71,14 +85,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    controller: _queryController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _runSearch(),
-                    decoration: const InputDecoration(
-                      hintText: 'Search products or services...',
-                      prefixIcon: Icon(Icons.search),
-                    ),
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _queryController,
+                    builder: (context, value, _) {
+                      return TextField(
+                        controller: _queryController,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => _runSearch(),
+                        decoration: InputDecoration(
+                          hintText: 'Search products or services...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: value.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  tooltip: 'Clear',
+                                  onPressed: _clearSearch,
+                                )
+                              : null,
+                        ),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -129,72 +155,157 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           );
         }
 
-        return ListView.separated(
-          itemCount: results.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final item = results[index];
-            final isCheapest = index == 0;
+        final filteredResults = switch (_typeFilter) {
+          _SearchTypeFilter.all => results,
+          _SearchTypeFilter.products =>
+            results.where((item) => item.type == ItemType.product).toList(),
+          _SearchTypeFilter.services =>
+            results.where((item) => item.type == ItemType.service).toList(),
+        };
 
-            return Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.name,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        if (isCheapest)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.green.shade100,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              'Cheapest',
-                              style: TextStyle(
-                                color: Colors.green.shade800,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(item.businessName),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Rs ${item.price.toStringAsFixed(0)}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        _RatingView(rating: item.businessRating),
-                      ],
-                    ),
-                  ],
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  label: const Text('All'),
+                  selected: _typeFilter == _SearchTypeFilter.all,
+                  onSelected: (_) =>
+                      setState(() => _typeFilter = _SearchTypeFilter.all),
                 ),
-              ),
-            );
-          },
+                ChoiceChip(
+                  label: const Text('Products'),
+                  selected: _typeFilter == _SearchTypeFilter.products,
+                  onSelected: (_) =>
+                      setState(() => _typeFilter = _SearchTypeFilter.products),
+                ),
+                ChoiceChip(
+                  label: const Text('Services'),
+                  selected: _typeFilter == _SearchTypeFilter.services,
+                  onSelected: (_) =>
+                      setState(() => _typeFilter = _SearchTypeFilter.services),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: filteredResults.isEmpty
+                  ? Center(
+                      child: Text(
+                        _typeFilter == _SearchTypeFilter.products
+                            ? 'No products match'
+                            : 'No services match',
+                      ),
+                    )
+                  : ListView.separated(
+                      itemCount: filteredResults.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, index) {
+                        final item = filteredResults[index];
+                        final isCheapest = index == 0;
+                        final theme = Theme.of(context);
+                        final isProduct = item.type == ItemType.product;
+
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        item.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isProduct
+                                            ? theme.colorScheme.primaryContainer
+                                            : theme
+                                                .colorScheme.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        isProduct ? 'Product' : 'Service',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: isProduct
+                                              ? theme.colorScheme
+                                                  .onPrimaryContainer
+                                              : theme.colorScheme
+                                                  .onSecondaryContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isCheapest) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green.shade100,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          'Cheapest',
+                                          style: TextStyle(
+                                            color: Colors.green.shade800,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  item.businessName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      formatPrice(item.price),
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    _RatingView(rating: item.businessRating),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );
