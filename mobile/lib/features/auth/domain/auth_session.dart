@@ -1,0 +1,20 @@
+/// Authenticated user session returned by POST /auth/login.
+class AuthSession {
+  const AuthSession({
+    required this.accessToken,
+    required this.userId,
+    this.businessId,
+  });
+
+  final String accessToken;
+  final int userId;
+  final int? businessId; // null for customer accounts
+
+  factory AuthSession.fromJson(Map<String, dynamic> json) {
+    return AuthSession(
+      accessToken: json['access_token'] as String,
+      userId: json['user_id'] as int,
+      businessId: json['business_id'] as int?,
+    );
+  }
+}

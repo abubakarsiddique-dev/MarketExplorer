@@ -1,50 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/app_theme.dart';
+import 'features/auth/presentation/auth_controller.dart';
+import 'features/auth/presentation/login_screen.dart';
 import 'features/catalogue/presentation/catalogue_screen.dart';
 import 'features/search/presentation/search_screen.dart';
 
-/// Root widget hosting the bottom navigation tabs.
-class MarketExplorerApp extends StatefulWidget {
+/// Root widget hosting auth gating and the bottom navigation tabs.
+class MarketExplorerApp extends ConsumerStatefulWidget {
   const MarketExplorerApp({super.key});
 
   @override
-  State<MarketExplorerApp> createState() => _MarketExplorerAppState();
+  ConsumerState<MarketExplorerApp> createState() => _MarketExplorerAppState();
 }
 
-class _MarketExplorerAppState extends State<MarketExplorerApp> {
+class _MarketExplorerAppState extends ConsumerState<MarketExplorerApp> {
   int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authControllerProvider);
+
     return MaterialApp(
       title: 'MarketExplorer',
       theme: AppTheme.light,
-      home: Scaffold(
-        // IndexedStack keeps each tab's state alive when switching.
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: const [
-            SearchScreen(),
-            CatalogueScreen(),
-          ],
+      home: authState.when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() => _selectedIndex = index);
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.search),
-              label: 'Search',
+        error: (_, _) => const LoginScreen(),
+        data: (session) {
+          if (session == null) {
+            return const LoginScreen();
+          }
+
+          return Scaffold(
+            // IndexedStack keeps each tab's state alive when switching.
+            body: IndexedStack(
+              index: _selectedIndex,
+              children: const [
+                SearchScreen(),
+                CatalogueScreen(),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.storefront_outlined),
-              label: 'My Catalogue',
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() => _selectedIndex = index);
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.search),
+                  label: 'Search',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.storefront_outlined),
+                  label: 'My Catalogue',
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
