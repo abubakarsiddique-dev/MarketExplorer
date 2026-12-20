@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/price_formatter.dart';
 import '../../../core/providers.dart';
+import '../../../core/responsive/responsive_sizer.dart';
 import '../domain/catalogue_item.dart';
 import 'catalogue_controller.dart';
 import 'item_form_screen.dart';
@@ -19,10 +20,10 @@ class CatalogueScreen extends ConsumerWidget {
         appBar: AppBar(
           title: const Text('My Catalogue'),
         ),
-        body: const Center(
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+            child: const Text(
               'This account is not linked to a business',
               textAlign: TextAlign.center,
             ),
@@ -47,7 +48,7 @@ class CatalogueScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -55,7 +56,7 @@ class CatalogueScreen extends ConsumerWidget {
                   'Failed to load catalogue: $error',
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12.h),
                 FilledButton(
                   onPressed: () => ref.invalidate(catalogueControllerProvider),
                   child: const Text('Retry'),
@@ -70,21 +71,24 @@ class CatalogueScreen extends ConsumerWidget {
             child: items.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.w,
+                      vertical: 24.h,
+                    ),
                     children: [
-                      const SizedBox(height: 120),
+                      SizedBox(height: 120.h),
                       Icon(
                         Icons.storefront_outlined,
-                        size: 48,
+                        size: 48.sp,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12.h),
                       Text(
                         'No items yet',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6.h),
                       Text(
                         'Tap "Add item" below to add your first product or service.',
                         textAlign: TextAlign.center,
@@ -98,19 +102,22 @@ class CatalogueScreen extends ConsumerWidget {
                   )
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
+                    padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 104.h),
                     itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    separatorBuilder: (_, _) => SizedBox(height: 8.h),
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final isProduct = item.type == ItemType.product;
 
                       return Card(
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.sp),
                           onTap: () => _openForm(context, item: item),
                           child: Padding(
-                            padding: const EdgeInsets.all(14),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 14.h,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -127,18 +134,19 @@ class CatalogueScreen extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8.w),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.w,
+                                        vertical: 4.h,
                                       ),
                                       decoration: BoxDecoration(
                                         color: isProduct
                                             ? theme.colorScheme.primaryContainer
                                             : theme.colorScheme
                                                 .secondaryContainer,
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius:
+                                            BorderRadius.circular(8.sp),
                                       ),
                                       child: Text(
                                         isProduct ? 'Product' : 'Service',
@@ -155,7 +163,7 @@ class CatalogueScreen extends ConsumerWidget {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: 8.h),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,

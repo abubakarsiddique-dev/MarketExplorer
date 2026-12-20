@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/price_formatter.dart';
 import '../../../core/providers.dart';
+import '../../../core/responsive/responsive_sizer.dart';
 import '../../catalogue/domain/catalogue_item.dart';
 import '../domain/search_result.dart';
 
@@ -64,7 +65,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -74,14 +75,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Text(
               'Search first, travel second.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Row(
               children: [
                 Expanded(
@@ -107,14 +108,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 FilledButton(
                   onPressed: _runSearch,
                   child: const Text('Search'),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             Expanded(child: _buildBody(context)),
           ],
         ),
@@ -140,7 +141,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               'Search failed: $error',
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             FilledButton(
               onPressed: _runSearch,
               child: const Text('Retry'),
@@ -182,7 +183,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Wrap(
-              spacing: 8,
+              spacing: 8.w,
               children: [
                 ChoiceChip(
                   label: const Text('All'),
@@ -204,7 +205,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Expanded(
               child: filteredResults.isEmpty
                   ? Center(
@@ -216,7 +217,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     )
                   : ListView.separated(
                       itemCount: filteredResults.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      separatorBuilder: (_, _) => SizedBox(height: 8.h),
                       itemBuilder: (context, index) {
                         final item = filteredResults[index];
                         final isCheapest =
@@ -226,7 +227,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
                         return Card(
                           child: Padding(
-                            padding: const EdgeInsets.all(14),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 14.w,
+                              vertical: 14.h,
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -243,18 +247,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
+                                    SizedBox(width: 8.w),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 8.w,
+                                        vertical: 4.h,
                                       ),
                                       decoration: BoxDecoration(
                                         color: isProduct
                                             ? theme.colorScheme.primaryContainer
                                             : theme
                                                 .colorScheme.secondaryContainer,
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius:
+                                            BorderRadius.circular(8.sp),
                                       ),
                                       child: Text(
                                         isProduct ? 'Product' : 'Service',
@@ -270,17 +275,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                       ),
                                     ),
                                     if (isCheapest) ...[
-                                      const SizedBox(width: 6),
+                                      SizedBox(width: 6.w),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w,
+                                          vertical: 4.h,
                                         ),
                                         decoration: BoxDecoration(
                                           color: theme
                                               .colorScheme.tertiaryContainer,
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                              BorderRadius.circular(8.sp),
                                         ),
                                         child: Text(
                                           'Cheapest',
@@ -295,7 +300,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     ],
                                   ],
                                 ),
-                                const SizedBox(height: 4),
+                                SizedBox(height: 4.h),
                                 Text(
                                   item.businessName,
                                   maxLines: 1,
@@ -304,7 +309,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                SizedBox(height: 8.h),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -354,8 +359,8 @@ class _RatingView extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.star, size: 16, color: theme.colorScheme.primary),
-        const SizedBox(width: 4),
+        Icon(Icons.star, size: 16.sp, color: theme.colorScheme.primary),
+        SizedBox(width: 4.w),
         Text(rating!.toStringAsFixed(1)),
       ],
     );

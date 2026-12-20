@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/responsive/responsive_sizer.dart';
 import 'auth_controller.dart';
 
 /// Login screen for MarketExplorer.
@@ -64,7 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
             child: Form(
               key: _formKey,
               child: Column(
@@ -74,11 +75,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Center(
                     child: Icon(
                       Icons.storefront_outlined,
-                      size: 48,
+                      size: 48.sp,
                       color: theme.colorScheme.primary,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12.h),
                   Text(
                     'MarketExplorer',
                     textAlign: TextAlign.center,
@@ -86,7 +87,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4.h),
                   Text(
                     'Search first, travel second',
                     textAlign: TextAlign.center,
@@ -94,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   TextFormField(
                     controller: _emailController,
                     enabled: !_isSubmitting,
@@ -115,7 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   TextFormField(
                     controller: _passwordController,
                     enabled: !_isSubmitting,
@@ -147,7 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
                   ),
                   if (_errorMessage != null) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12.h),
                     Text(
                       _errorMessage!,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -155,14 +156,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24.h),
                   FilledButton(
                     onPressed: _isSubmitting ? null : _submit,
                     child: _isSubmitting
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                        ? SizedBox(
+                            height: 20.adaptSize,
+                            width: 20.adaptSize,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
                           )
                         : const Text('Sign in'),
                   ),
