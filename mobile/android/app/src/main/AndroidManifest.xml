@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- dev only, remove for production (use HTTPS) -->
     <application
-        android:label="mobile"
+        android:usesCleartextTraffic="true"
+        android:label="MarketExplorer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

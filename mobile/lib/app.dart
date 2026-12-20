@@ -1,50 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/app_theme.dart';
-import 'features/catalogue/presentation/catalogue_screen.dart';
-import 'features/search/presentation/search_screen.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/auth/presentation/auth_controller.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/shell/customer_shell.dart';
+import 'features/shell/owner_shell.dart';
 
-/// Root widget hosting the bottom navigation tabs.
-class MarketExplorerApp extends StatefulWidget {
+/// Root widget hosting auth gating, theme mode, and role-based shells.
+class MarketExplorerApp extends ConsumerWidget {
   const MarketExplorerApp({super.key});
 
   @override
-  State<MarketExplorerApp> createState() => _MarketExplorerAppState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authControllerProvider);
+    final themeMode = ref.watch(themeControllerProvider);
 
-class _MarketExplorerAppState extends State<MarketExplorerApp> {
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'MarketExplorer',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: Scaffold(
-        // IndexedStack keeps each tab's state alive when switching.
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: const [
-            SearchScreen(),
-            CatalogueScreen(),
-          ],
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      home: authState.when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() => _selectedIndex = index);
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.search),
-              label: 'Search',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.storefront_outlined),
-              label: 'My Catalogue',
-            ),
-          ],
-        ),
+        error: (_, _) => const LoginScreen(),
+        data: (session) {
+          if (session == null) {
+            return const LoginScreen();
+          }
+
+          if (session.businessId == null) {
+            return const CustomerShell();
+          }
+
+          return const OwnerShell();
+        },
       ),
     );
   }

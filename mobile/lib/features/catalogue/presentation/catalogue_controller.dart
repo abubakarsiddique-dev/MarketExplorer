@@ -8,6 +8,9 @@ class CatalogueController extends AsyncNotifier<List<CatalogueItem>> {
   @override
   Future<List<CatalogueItem>> build() async {
     final businessId = ref.watch(currentBusinessIdProvider);
+    if (businessId == null) {
+      throw Exception('This account is not linked to a business');
+    }
     final repo = ref.watch(catalogueRepositoryProvider);
     return repo.getItems(businessId);
   }
@@ -32,6 +35,9 @@ class CatalogueController extends AsyncNotifier<List<CatalogueItem>> {
 
   Future<void> _refresh() async {
     final businessId = ref.read(currentBusinessIdProvider);
+    if (businessId == null) {
+      throw Exception('This account is not linked to a business');
+    }
     final repo = ref.read(catalogueRepositoryProvider);
     state = AsyncData(await repo.getItems(businessId));
   }
@@ -40,4 +46,5 @@ class CatalogueController extends AsyncNotifier<List<CatalogueItem>> {
 final catalogueControllerProvider =
     AsyncNotifierProvider<CatalogueController, List<CatalogueItem>>(
   CatalogueController.new,
+  retry: (retryCount, error) => null,
 );
