@@ -163,6 +163,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             results.where((item) => item.type == ItemType.service).toList(),
         };
 
+        double? minPrice;
+        var showCheapestBadge = false;
+        if (filteredResults.length >= 2) {
+          var low = filteredResults.first.price;
+          var high = filteredResults.first.price;
+          for (final item in filteredResults.skip(1)) {
+            if (item.price < low) low = item.price;
+            if (item.price > high) high = item.price;
+          }
+          if (low < high) {
+            minPrice = low;
+            showCheapestBadge = true;
+          }
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -204,7 +219,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final item = filteredResults[index];
-                        final isCheapest = index == 0;
+                        final isCheapest =
+                            showCheapestBadge && item.price == minPrice;
                         final theme = Theme.of(context);
                         final isProduct = item.type == ItemType.product;
 
@@ -223,6 +239,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
+                                          color: theme.colorScheme.onSurface,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -284,6 +301,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   item.businessName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
@@ -294,6 +314,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                       formatPrice(item.price),
                                       style: theme.textTheme.titleSmall
                                           ?.copyWith(
+                                        color: theme.colorScheme.onSurface,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),

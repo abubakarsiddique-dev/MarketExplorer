@@ -69,46 +69,134 @@ class CatalogueScreen extends ConsumerWidget {
             child: items.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: 160),
-                      Center(
-                        child: Text(
-                          'No items yet. Tap "Add item" to create one.',
-                        ),
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      const SizedBox(height: 120),
+                      Icon(
+                        Icons.storefront_outlined,
+                        size: 48,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'No items yet',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Tap "Add item" below to add your first product or service.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
                       ),
                     ],
                   )
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 88),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
                     itemCount: items.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final item = items[index];
-                      final typeLabel =
-                          item.type == ItemType.product ? 'Product' : 'Service';
+                      final theme = Theme.of(context);
+                      final isProduct = item.type == ItemType.product;
 
-                      return ListTile(
-                        leading: Icon(
-                          item.type == ItemType.product
-                              ? Icons.inventory_2_outlined
-                              : Icons.handyman_outlined,
-                        ),
-                        title: Text(
-                          item.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          '$typeLabel · ${formatPrice(item.price)}',
-                        ),
-                        onTap: () => _openForm(context, item: item),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          tooltip: 'Delete',
-                          onPressed: item.id == null
-                              ? null
-                              : () => _confirmDelete(context, ref, item),
+                      return Card(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _openForm(context, item: item),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        item.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                          color: theme.colorScheme.onSurface,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isProduct
+                                            ? theme.colorScheme.primaryContainer
+                                            : theme.colorScheme
+                                                .secondaryContainer,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        isProduct ? 'Product' : 'Service',
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: isProduct
+                                              ? theme.colorScheme
+                                                  .onPrimaryContainer
+                                              : theme.colorScheme
+                                                  .onSecondaryContainer,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      formatPrice(item.price),
+                                      style:
+                                          theme.textTheme.titleSmall?.copyWith(
+                                        color: theme.colorScheme.onSurface,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit_outlined),
+                                          tooltip: 'Edit',
+                                          onPressed: () =>
+                                              _openForm(context, item: item),
+                                        ),
+                                        IconButton(
+                                          icon:
+                                              const Icon(Icons.delete_outline),
+                                          tooltip: 'Delete',
+                                          onPressed: item.id == null
+                                              ? null
+                                              : () => _confirmDelete(
+                                                    context,
+                                                    ref,
+                                                    item,
+                                                  ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       );
                     },
