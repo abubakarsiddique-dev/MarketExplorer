@@ -16,6 +16,7 @@ class AuthController extends AsyncNotifier<AuthSession?> {
       accessToken: stored.accessToken,
       userId: stored.userId,
       businessId: stored.businessId,
+      email: stored.email,
     );
   }
 
@@ -27,12 +28,14 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     final storage = ref.read(tokenStorageProvider);
 
     final session = await repo.login(email: email, password: password);
+    final sessionWithEmail = session.copyWith(email: email);
     await storage.save(
-      accessToken: session.accessToken,
-      userId: session.userId,
-      businessId: session.businessId,
+      accessToken: sessionWithEmail.accessToken,
+      userId: sessionWithEmail.userId,
+      businessId: sessionWithEmail.businessId,
+      email: sessionWithEmail.email,
     );
-    state = AsyncData(session);
+    state = AsyncData(sessionWithEmail);
   }
 
   Future<void> logout() async {

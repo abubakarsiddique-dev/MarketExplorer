@@ -2,9 +2,16 @@ import 'package:flutter/material.dart';
 
 /// Material 3 theme configuration for MarketExplorer.
 class AppTheme {
-  static ThemeData get light {
+  static const _seedColor = Color(0xFF1B5E3A);
+
+  static ThemeData get light => _buildTheme(Brightness.light);
+
+  static ThemeData get dark => _buildTheme(Brightness.dark);
+
+  static ThemeData _buildTheme(Brightness brightness) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF1B5E3A),
+      seedColor: _seedColor,
+      brightness: brightness,
     );
 
     return ThemeData(

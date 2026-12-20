@@ -7,11 +7,13 @@ class StoredSession {
     required this.accessToken,
     required this.userId,
     this.businessId,
+    this.email,
   });
 
   final String accessToken;
   final int userId;
   final int? businessId;
+  final String? email;
 }
 
 /// Persists the active auth session in platform secure storage.
@@ -23,11 +25,13 @@ class TokenStorage {
   static const _accessTokenKey = 'access_token';
   static const _userIdKey = 'user_id';
   static const _businessIdKey = 'business_id';
+  static const _emailKey = 'user_email';
 
   Future<void> save({
     required String accessToken,
     required int userId,
     int? businessId,
+    String? email,
   }) async {
     await _storage.write(key: _accessTokenKey, value: accessToken);
     await _storage.write(key: _userIdKey, value: userId.toString());
@@ -35,6 +39,11 @@ class TokenStorage {
       await _storage.write(key: _businessIdKey, value: businessId.toString());
     } else {
       await _storage.delete(key: _businessIdKey);
+    }
+    if (email != null && email.isNotEmpty) {
+      await _storage.write(key: _emailKey, value: email);
+    } else {
+      await _storage.delete(key: _emailKey);
     }
   }
 
@@ -55,11 +64,13 @@ class TokenStorage {
     final businessIdRaw = await _storage.read(key: _businessIdKey);
     final businessId =
         businessIdRaw != null ? int.tryParse(businessIdRaw) : null;
+    final email = await _storage.read(key: _emailKey);
 
     return StoredSession(
       accessToken: token,
       userId: userId,
       businessId: businessId,
+      email: email,
     );
   }
 
@@ -67,6 +78,7 @@ class TokenStorage {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _userIdKey);
     await _storage.delete(key: _businessIdKey);
+    await _storage.delete(key: _emailKey);
   }
 }
 

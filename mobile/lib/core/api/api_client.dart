@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/auth/presentation/auth_controller.dart';
 import '../storage/token_storage.dart';
 import 'api_config.dart';
 
@@ -35,6 +36,15 @@ final dioProvider = Provider<Dio>((ref) {
           }
         }
         handler.next(options);
+      },
+      onError: (error, handler) async {
+        final isLogin =
+            error.requestOptions.method.toUpperCase() == 'POST' &&
+            error.requestOptions.path == '/auth/login';
+        if (!isLogin && error.response?.statusCode == 401) {
+          await ref.read(authControllerProvider.notifier).logout();
+        }
+        handler.next(error);
       },
     ),
   );

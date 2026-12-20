@@ -18,11 +18,13 @@ class _InMemoryTokenStorage extends TokenStorage {
     required String accessToken,
     required int userId,
     int? businessId,
+    String? email,
   }) async {
     _session = StoredSession(
       accessToken: accessToken,
       userId: userId,
       businessId: businessId,
+      email: email,
     );
   }
 

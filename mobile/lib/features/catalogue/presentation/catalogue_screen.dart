@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/price_formatter.dart';
 import '../../../core/providers.dart';
-import '../../auth/presentation/auth_controller.dart';
 import '../domain/catalogue_item.dart';
 import 'catalogue_controller.dart';
 import 'item_form_screen.dart';
@@ -19,14 +18,6 @@ class CatalogueScreen extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(
           title: const Text('My Catalogue'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Logout',
-              onPressed: () =>
-                  ref.read(authControllerProvider.notifier).logout(),
-            ),
-          ],
         ),
         body: const Center(
           child: Padding(
@@ -45,14 +36,6 @@ class CatalogueScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Catalogue'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () =>
-                ref.read(authControllerProvider.notifier).logout(),
-          ),
-        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context),

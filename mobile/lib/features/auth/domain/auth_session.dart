@@ -4,11 +4,24 @@ class AuthSession {
     required this.accessToken,
     required this.userId,
     this.businessId,
+    this.email,
   });
 
   final String accessToken;
   final int userId;
   final int? businessId; // null for customer accounts
+  final String? email;
+
+  AuthSession copyWith({
+    String? email,
+  }) {
+    return AuthSession(
+      accessToken: accessToken,
+      userId: userId,
+      businessId: businessId,
+      email: email ?? this.email,
+    );
+  }
 
   factory AuthSession.fromJson(Map<String, dynamic> json) {
     return AuthSession(

@@ -261,16 +261,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.green.shade100,
+                                          color: theme
+                                              .colorScheme.tertiaryContainer,
                                           borderRadius:
                                               BorderRadius.circular(8),
                                         ),
                                         child: Text(
                                           'Cheapest',
-                                          style: TextStyle(
-                                            color: Colors.green.shade800,
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                            color: theme.colorScheme
+                                                .onTertiaryContainer,
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -328,10 +330,12 @@ class _RatingView extends StatelessWidget {
       );
     }
 
+    final theme = Theme.of(context);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.star, size: 16, color: Colors.amber),
+        Icon(Icons.star, size: 16, color: theme.colorScheme.primary),
         const SizedBox(width: 4),
         Text(rating!.toStringAsFixed(1)),
       ],

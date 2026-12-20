@@ -2,29 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'features/auth/presentation/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
-import 'features/catalogue/presentation/catalogue_screen.dart';
-import 'features/search/presentation/search_screen.dart';
+import 'features/shell/customer_shell.dart';
+import 'features/shell/owner_shell.dart';
 
-/// Root widget hosting auth gating and the bottom navigation tabs.
-class MarketExplorerApp extends ConsumerStatefulWidget {
+/// Root widget hosting auth gating, theme mode, and role-based shells.
+class MarketExplorerApp extends ConsumerWidget {
   const MarketExplorerApp({super.key});
 
   @override
-  ConsumerState<MarketExplorerApp> createState() => _MarketExplorerAppState();
-}
-
-class _MarketExplorerAppState extends ConsumerState<MarketExplorerApp> {
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
+    final themeMode = ref.watch(themeControllerProvider);
 
     return MaterialApp(
       title: 'MarketExplorer',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       home: authState.when(
         loading: () => const Scaffold(
           body: Center(child: CircularProgressIndicator()),
@@ -35,32 +33,11 @@ class _MarketExplorerAppState extends ConsumerState<MarketExplorerApp> {
             return const LoginScreen();
           }
 
-          return Scaffold(
-            // IndexedStack keeps each tab's state alive when switching.
-            body: IndexedStack(
-              index: _selectedIndex,
-              children: const [
-                SearchScreen(),
-                CatalogueScreen(),
-              ],
-            ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) {
-                setState(() => _selectedIndex = index);
-              },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.search),
-                  label: 'Search',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.storefront_outlined),
-                  label: 'My Catalogue',
-                ),
-              ],
-            ),
-          );
+          if (session.businessId == null) {
+            return const CustomerShell();
+          }
+
+          return const OwnerShell();
         },
       ),
     );
