@@ -17,10 +17,6 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      textTheme: ThemeData(brightness: brightness).textTheme.apply(
-            bodyColor: colorScheme.onSurface,
-            displayColor: colorScheme.onSurface,
-          ),
       cardTheme: CardThemeData(
         elevation: 1,
         color: colorScheme.surfaceContainerLow,

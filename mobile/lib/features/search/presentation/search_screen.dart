@@ -239,7 +239,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
-                                          color: theme.colorScheme.onSurface,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -314,7 +313,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                       formatPrice(item.price),
                                       style: theme.textTheme.titleSmall
                                           ?.copyWith(
-                                        color: theme.colorScheme.onSurface,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),

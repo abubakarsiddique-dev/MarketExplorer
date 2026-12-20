@@ -31,6 +31,7 @@ class CatalogueScreen extends ConsumerWidget {
       );
     }
 
+    final theme = Theme.of(context);
     final itemsAsync = ref.watch(catalogueControllerProvider);
 
     return Scaffold(
@@ -102,7 +103,6 @@ class CatalogueScreen extends ConsumerWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final item = items[index];
-                      final theme = Theme.of(context);
                       final isProduct = item.type == ItemType.product;
 
                       return Card(
@@ -123,7 +123,6 @@ class CatalogueScreen extends ConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.titleMedium
                                             ?.copyWith(
-                                          color: theme.colorScheme.onSurface,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -165,7 +164,6 @@ class CatalogueScreen extends ConsumerWidget {
                                       formatPrice(item.price),
                                       style:
                                           theme.textTheme.titleSmall?.copyWith(
-                                        color: theme.colorScheme.onSurface,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
