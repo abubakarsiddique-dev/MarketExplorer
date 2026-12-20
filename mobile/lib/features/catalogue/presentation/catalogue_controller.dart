@@ -46,4 +46,5 @@ class CatalogueController extends AsyncNotifier<List<CatalogueItem>> {
 final catalogueControllerProvider =
     AsyncNotifierProvider<CatalogueController, List<CatalogueItem>>(
   CatalogueController.new,
+  retry: (retryCount, error) => null,
 );

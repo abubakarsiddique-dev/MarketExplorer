@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/providers.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/catalogue_item.dart';
 import 'catalogue_controller.dart';
@@ -12,6 +13,32 @@ class CatalogueScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final businessId = ref.watch(currentBusinessIdProvider);
+    if (businessId == null) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('My Catalogue'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Logout',
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).logout(),
+            ),
+          ],
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'This account is not linked to a business',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     final itemsAsync = ref.watch(catalogueControllerProvider);
 
     return Scaffold(
