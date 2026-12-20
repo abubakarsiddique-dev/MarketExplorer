@@ -16,6 +16,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _queryController = TextEditingController();
 
   AsyncValue<List<SearchResult>>? _resultsState;
+  int _latestRequestId = 0;
 
   @override
   void dispose() {
@@ -30,14 +31,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       return;
     }
 
+    final requestId = ++_latestRequestId;
     setState(() => _resultsState = const AsyncLoading());
 
     try {
       final results = await ref.read(searchRepositoryProvider).search(query);
-      if (!mounted) return;
+      if (!mounted || requestId != _latestRequestId) return;
       setState(() => _resultsState = AsyncData(results));
     } catch (error, stackTrace) {
-      if (!mounted) return;
+      if (!mounted || requestId != _latestRequestId) return;
       setState(() => _resultsState = AsyncError(error, stackTrace));
     }
   }
