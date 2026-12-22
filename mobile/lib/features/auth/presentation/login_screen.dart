@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/branding/logo_mark.dart';
 import '../../../core/responsive/responsive_sizer.dart';
 import 'auth_controller.dart';
 
@@ -73,11 +74,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: Icon(
-                      Icons.storefront_outlined,
-                      size: 48.sp,
-                      color: theme.colorScheme.primary,
-                    ),
+                    child: LogoMark(size: 56.sp),
                   ),
                   SizedBox(height: 12.h),
                   Text(
